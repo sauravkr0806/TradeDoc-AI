@@ -1,3 +1,4 @@
+from invoice_model import Invoice
 from docling.document_converter import DocumentConverter
 
 # Step 1: Read PDF
@@ -107,4 +108,16 @@ print(qwen_data)
 with open("qwen_invoice.json", "w") as file:
     json.dump(qwen_data, file, indent=4)
 
+# Pydantic Validation
+validated_invoice = Invoice(**qwen_data)
+
+print("\nPydantic Validated Invoice:")
+print(validated_invoice)    
+
 print("\nQwen invoice JSON saved successfully!")
+
+# Save Pydantic validated data
+with open("validated_invoice.json", "w") as file:
+    json.dump(validated_invoice.model_dump(), file, indent=4)
+
+print("\nValidated invoice JSON saved successfully!")
