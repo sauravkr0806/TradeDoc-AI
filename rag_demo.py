@@ -1,4 +1,5 @@
 from docling.document_converter import DocumentConverter
+from sentence_transformers import SentenceTransformer, util
 
 # Load invoice PDF
 converter = DocumentConverter()
@@ -27,6 +28,14 @@ print("Document loaded successfully!")
 print("\nInvoice Document Text:")
 print(document_text[:1000])
 
+# Load embedding model
+model = SentenceTransformer("all-MiniLM-L6-v2")
+
+# Generate embeddings for document chunks
+chunk_embeddings = model.encode(chunks)
+
+print("\nDocument embeddings generated successfully!")
+
 import ollama
 
 
@@ -39,50 +48,81 @@ while True:
         print("Document Q&A stopped.")
         break
 
-    import string
+    # Generate question embedding
+    question_embedding = model.encode(question)
 
-# Clean the question
-    clean_question = question.lower().translate(
-        str.maketrans("", "", string.punctuation)
-)
+    print("\nQuestion embedding generated successfully!") 
 
-    keywords = clean_question.split()
-    stop_words = ["what", "is", "the", "who", "was", "a", "an", "of"]
+    if question.lower() == "exit":
+        print("Document Q&A stopped.")
+        break
 
-    keywords = [
-    word for word in keywords
-    if word not in stop_words
+#     import string
+
+# # Clean the question
+#     clean_question = question.lower().translate(
+#         str.maketrans("", "", string.punctuation)
+# )
+
+#     keywords = clean_question.split()
+#     stop_words = ["what", "is", "the", "who", "was", "a", "an", "of"]
+
+#     keywords = [
+#     word for word in keywords
+#     if word not in stop_words
+#     ]
+
+#     print("\nQuestion Keywords:", keywords)
+
+    
+    
+#     chunk_scores = []
+
+#     for chunk in chunks:
+#         clean_chunk = chunk.lower()
+
+#         score = sum(
+#             1 for word in keywords
+#             if word in clean_chunk
+#         )
+
+#         chunk_scores.append((score, chunk))
+
+#     best_chunk = max(chunk_scores, key=lambda item: item[0])
+
+#     relevant_chunks = [best_chunk[1]]
+
+#     print("\nBest Matching Chunk Score:", best_chunk[0])
+#     print("Retrieved Chunks:", len(relevant_chunks)) 
+
+
+# Calculate semantic similarity
+    scores = util.cos_sim(
+    question_embedding,
+    chunk_embeddings
+    )
+
+    # # Find the best matching chunk
+    # best_chunk_index = scores.argmax().item()
+
+    # best_score = scores[0][best_chunk_index].item()
+
+    # relevant_chunks = [chunks[best_chunk_index]]
+
+    # print("\nBest Similarity Score:", round(best_score, 4))
+    # print("Retrieved Chunks:", len(relevant_chunks))
+
+# Retrieve top 2 matching chunks
+    top_results = scores[0].topk(
+        k=min(2, len(chunks))
+    )
+
+    relevant_chunks = [
+        chunks[index]
+        for index in top_results.indices.tolist()
     ]
 
-    print("\nQuestion Keywords:", keywords)
-
-    # relevant_chunks = []
-
-    # for chunk in chunks:
-    #     clean_chunk = chunk.lower()
-
-    #     if any(word in clean_chunk for word in keywords):
-    #         relevant_chunks.append(chunk)
-
-    # print("\nRetrieved Chunks:", len(relevant_chunks))
-    
-    chunk_scores = []
-
-    for chunk in chunks:
-        clean_chunk = chunk.lower()
-
-        score = sum(
-            1 for word in keywords
-            if word in clean_chunk
-        )
-
-        chunk_scores.append((score, chunk))
-
-    best_chunk = max(chunk_scores, key=lambda item: item[0])
-
-    relevant_chunks = [best_chunk[1]]
-
-    print("\nBest Matching Chunk Score:", best_chunk[0])
+    print("\nTop Similarity Scores:", top_results.values.tolist())
     print("Retrieved Chunks:", len(relevant_chunks))
 
     prompt = f"""
