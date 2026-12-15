@@ -113,6 +113,32 @@ while True:
     # print("Retrieved Chunks:", len(relevant_chunks))
 
 # Retrieve top 2 matching chunks
+    # top_results = scores[0].topk(
+    #     k=min(2, len(chunks))
+    # )
+
+    # relevant_chunks = [
+    #     chunks[index]
+    #     for index in top_results.indices.tolist()
+    # ]
+
+    # print("\nTop Similarity Scores:", top_results.values.tolist())
+    # print("Retrieved Chunks:", len(relevant_chunks))
+
+# Set similarity threshold
+    similarity_threshold = 0.30
+
+# Find best similarity score
+    best_score = scores.max().item()
+
+    print("\nBest Similarity Score:", round(best_score, 4))
+
+# Check similarity threshold
+    if best_score < similarity_threshold:
+        print("\nInformation not found in the invoice document.")
+        continue
+
+# Retrieve top 2 matching chunks
     top_results = scores[0].topk(
         k=min(2, len(chunks))
     )
@@ -120,21 +146,41 @@ while True:
     relevant_chunks = [
         chunks[index]
         for index in top_results.indices.tolist()
-    ]
+]
 
     print("\nTop Similarity Scores:", top_results.values.tolist())
     print("Retrieved Chunks:", len(relevant_chunks))
 
+    # prompt = f"""
+    # Answer using only the invoice document below.
+    # If information is missing, say "Information not found".
+    # Do not guess.
+
+    # Invoice Document:
+    # {relevant_chunks}
+
+    # Question:
+    # {question}
+    # """
+
     prompt = f"""
-    Answer using only the invoice document below.
-    If information is missing, say "Information not found".
-    Do not guess.
+    You are a Trade Document Intelligence Assistant.
+
+    Rules:
+    1. Answer using only the provided invoice document.
+    2. Do not use external knowledge.
+    3. Do not assume or invent information.
+    4. If the answer is not explicitly available,
+       say "Information not found in the invoice document."
+    5. Keep the answer short and factual.
 
     Invoice Document:
     {relevant_chunks}
 
     Question:
     {question}
+
+    Answer:
     """
     response = ollama.chat(
         model="qwen2.5:3b",
