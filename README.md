@@ -1,258 +1,208 @@
+# TradeDoc AI
 
-
-\# TradeDoc AI
-
-\### AI-Powered Trade Document Intelligence Prototype
-
-
+### AI-Powered Trade Document Intelligence Prototype
 
 TradeDoc AI is a prototype designed to extract, validate, search, and answer questions from trade documents such as commercial invoices using AI and Natural Language Processing.
 
+## Features
 
+- PDF text extraction using Docling.
+- AI-powered invoice information extraction using Qwen 2.5.
+- Structured JSON output.
+- Data validation using Pydantic.
+- Text embeddings using Sentence Transformers.
+- Semantic search using cosine similarity.
+- Document-based Question Answering (RAG).
+- Similarity threshold for filtering irrelevant questions.
+- Missing information handling to avoid unsupported answers.
+- REST API using FastAPI.
+- Interactive API documentation using Swagger UI.
+- PDF validation and HTTP error handling.
+- Automated API testing using Pytest and HTTPX.
 
-\## Features
+## Technologies Used
 
+- Python
+- Docling
+- Qwen 2.5
+- Ollama
+- Sentence Transformers
+- Pydantic
+- PyTorch
+- RAG
+- JSON
+- FastAPI
+- Uvicorn
+- Pytest
+- HTTPX
 
-
-\- PDF text extraction using Docling.
-
-\- AI-powered invoice information extraction using Qwen 2.5.
-
-\- Structured JSON output.
-
-\- Data validation using Pydantic.
-
-\- Text embeddings using Sentence Transformers.
-
-\- Semantic search using cosine similarity.
-
-\- Document-based Question Answering (RAG).
-
-\- Similarity threshold for filtering irrelevant questions.
-
-\- Missing information handling to avoid unsupported answers.
-
-
-
-\## Technologies Used
-
-
-
-\- Python
-
-\- Docling
-
-\- Qwen 2.5
-
-\- Ollama
-
-\- Sentence Transformers
-
-\- Pydantic
-
-\- PyTorch
-
-\- RAG
-
-\- JSON
-
-
-
-\## Project Structure
-
-
+## Project Structure
 
 ```text
-
 TradeDoc-AI/
-
 │
-
-├── automatic\_extraction.py
-
-├── rag\_demo.py
-
-├── embedding\_demo.py
-
-├── invoice\_model.py
-
+├── automatic_extraction.py
+├── rag_demo.py
+├── embedding_demo.py
+├── invoice_model.py
 ├── invoice.pdf
-
-├── error\_handling.py
-
+├── error_handling.py
+├── main.py
+├── test_main.py
 └── README.md
-
 ```
 
+## How It Works
 
+1. Load a commercial invoice PDF.
+2. Extract document text using Docling.
+3. Process the extracted information using Qwen 2.5.
+4. Generate structured JSON data.
+5. Validate extracted fields using Pydantic.
+6. Split document text into chunks.
+7. Generate embeddings using Sentence Transformers.
+8. Retrieve relevant chunks using cosine similarity.
+9. Generate answers using Qwen based only on retrieved document content.
 
-\## How It Works
+## FastAPI Integration
 
+FastAPI provides REST API endpoints for document processing.
 
+### API Endpoints
 
-1\. Load a commercial invoice PDF.
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | Home endpoint |
+| POST | `/documents/upload` | Upload and process a PDF |
+| POST | `/documents/extract` | Extract structured invoice data |
 
-2\. Extract document text using Docling.
+### HTTP Status Codes
 
-3\. Process the extracted information using Qwen 2.5.
+| Status Code | Description |
+|-------------|-------------|
+| 200 | Successful request |
+| 400 | Invalid or unreadable PDF |
+| 422 | Data validation error |
+| 500 | Internal processing error |
+| 503 | Ollama service unavailable |
 
-4\. Generate structured JSON data.
+### Run FastAPI Server
 
-5\. Validate extracted fields using Pydantic.
+```bash
+python -m uvicorn main:app --reload
+```
 
-6\. Split document text into chunks.
+Open Swagger UI in your browser:
 
-7\. Generate embeddings using Sentence Transformers.
+http://127.0.0.1:8000/docs
 
-8\. Retrieve relevant chunks using cosine similarity.
+## Automated Testing
 
-9\. Generate answers using Qwen based only on retrieved document content.
+The API is tested using Pytest and FastAPI TestClient.
 
+### Test Coverage
 
+- Home endpoint response.
+- Invalid PDF rejection.
+- Empty PDF rejection.
+- Error response validation.
+- Valid PDF extraction and invoice data validation.
 
-\## Example
+### Run Tests
 
+```bash
+python -m pytest -v
+```
 
+### Test Results
 
-\*\*Sample Invoice Information:\*\*
+5 tests passed.
 
+Note: The valid PDF extraction test requires Ollama to be running with the Qwen model available.
 
+## Example
 
-\- Seller: ABC Traders
+**Sample Invoice Information:**
 
-\- Buyer: XYZ Imports
+- Seller: ABC Traders
+- Buyer: XYZ Imports
+- Invoice Number: INV101
+- Invoice Date: 20-11-2026
+- Currency: INR
+- Grand Total: 5000
 
-\- Invoice Number: INV101
-
-\- Invoice Date: 20-11-2026
-
-\- Currency: INR
-
-\- Grand Total: 5000
-
-
-
-\*\*Sample Question:\*\*
-
-
+**Sample Question:**
 
 Who is the seller?
 
-
-
-\*\*AI Answer:\*\*
-
-
+**AI Answer:**
 
 ABC Traders, Gaya, Bihar, India.
 
-
-
-\## Installation
-
-
+## Installation
 
 Install the required Python packages:
 
-
-
 ```bash
-
-pip install docling sentence-transformers ollama pydantic
-
+pip install docling sentence-transformers ollama pydantic fastapi uvicorn python-multipart pytest httpx
 ```
-
-
 
 Install Ollama separately and download the model:
 
-
-
 ```bash
-
 ollama pull qwen2.5:3b
-
 ```
 
-
-
-\## Run the Project
-
-
+## Run the Project
 
 Run invoice extraction:
 
-
-
 ```bash
-
-python automatic\_extraction.py
-
+python automatic_extraction.py
 ```
 
-
-
-Run semantic document Q\&A:
-
-
+Run semantic document Q&A:
 
 ```bash
-
-python rag\_demo.py
-
+python rag_demo.py
 ```
-
-
 
 Run embedding demonstration:
 
-
-
 ```bash
-
-python embedding\_demo.py
-
+python embedding_demo.py
 ```
 
+Run FastAPI:
 
+```bash
+python -m uvicorn main:app --reload
+```
 
-\## Future Improvements
+Run automated tests:
 
+```bash
+python -m pytest -v
+```
 
+## Future Improvements
 
-\- Support multiple trade document formats.
+- Support multiple trade document formats.
+- Extract information from commercial invoices, packing lists, and bills of lading.
+- Cross-document comparison.
+- Letter of Credit compliance checking.
+- Automated discrepancy detection and reporting.
+- Additional automated API tests.
+- Support scanned invoice documents with OCR.
 
-\- Extract information from commercial invoices, packing lists, and bills of lading.
-
-\- Cross-document comparison.
-
-\- Letter of Credit compliance checking.
-
-\- Automated discrepancy detection and reporting.
-
-
-
-\## Author
-
-
+## Author
 
 Saurav Kumar
 
-
-
 GitHub: https://github.com/sauravkr0806
-
-
 
 LinkedIn: https://www.linkedin.com/in/saurav-kumar-083294376
 
+---
 
-
-\---
-
-
-
-\*\*Note:\*\* This is an academic prototype developed for learning and demonstration purposes. It is not a production-ready trade finance compliance system.
-
-
-
+**Note:** This is an academic prototype developed for learning and demonstration purposes. It is not a production-ready trade finance compliance system.
